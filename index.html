@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jardel Play — Apps do Jardel para Android e iPhone</title>
+<meta name="description" content="Jardel Play — Apps do Jardel para Android e iPhone: Jardel Foco IA Enfermagem, Ju Play by Jardel, Jardel Notes e Farmacognosia Ultra Pro.">
+<meta name="theme-color" content="#160a2e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root{
+    --bg:#120726; --bg2:#1d0b3d; --card:#221046; --card2:#2a1454;
+    --text:#ffffff; --muted:#c9b8ec; --muted2:#a68fd6;
+    --pink:#ff2e7e; --orange:#ff8a00; --violet:#7c3aed;
+    --grad:linear-gradient(120deg,var(--pink),var(--orange));
+    --radius:20px; --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(700px 420px at 85% -80px,rgba(255,46,126,.35),transparent 60%),
+      radial-gradient(700px 460px at -10% 240px,rgba(124,58,237,.45),transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+    min-height:100dvh;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 16px calc(28px + var(--safe-b))}
+  header{padding:calc(18px + env(safe-area-inset-top,0px)) 0 6px;display:flex;align-items:center;gap:12px}
+  .logo{width:52px;height:52px;border-radius:16px;background:var(--grad);display:grid;place-items:center;
+    font-size:28px;font-weight:900;box-shadow:0 10px 28px rgba(255,46,126,.45);flex:0 0 auto}
+  .brand h1{margin:0;font-size:26px;letter-spacing:.2px;line-height:1.05}
+  .brand h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+  .share-store{margin-left:auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+    color:var(--text);border-radius:999px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;min-height:44px}
+  .share-store:active{transform:scale(.97)}
+
+  .hero{margin:16px 0 6px;background:linear-gradient(130deg,rgba(255,46,126,.22),rgba(124,58,237,.28) 55%,rgba(255,138,0,.18));
+    border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:20px}
+  .hero .tag{display:inline-block;background:var(--grad);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+  .hero h2{margin:12px 0 6px;font-size:25px;line-height:1.15}
+  .hero p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
+  .hero .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+  .search{position:sticky;top:0;z-index:20;padding:14px 0 8px;background:linear-gradient(180deg,rgba(18,7,38,.96),rgba(18,7,38,.82) 75%,transparent)}
+  .searchbox{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.09);
+    border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:0 16px;min-height:52px}
+  .searchbox svg{flex:0 0 auto;opacity:.85}
+  .searchbox input{flex:1;background:none;border:0;outline:0;color:var(--text);font-size:16px;min-width:0}
+  .searchbox input::placeholder{color:var(--muted2)}
+  .chips{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:var(--text);
+    border-radius:999px;padding:10px 16px;font-size:14.5px;font-weight:700;cursor:pointer;min-height:44px}
+  .chip[aria-pressed="true"]{background:var(--grad);border-color:transparent;box-shadow:0 8px 22px rgba(255,46,126,.4)}
+
+  h2.section{font-size:20px;margin:22px 2px 12px}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+  .card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid rgba(255,255,255,.12);
+    border-radius:var(--radius);padding:18px;cursor:pointer;transition:transform .12s ease,border-color .12s ease}
+  .card:active{transform:scale(.985)}
+  .card:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+  .card .top{display:flex;gap:14px;align-items:center}
+  .icon{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;flex:0 0 auto;
+    box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  .icon svg{width:34px;height:34px}
+  .card h3{margin:0;font-size:18px;line-height:1.2}
+  .card .cat{margin:3px 0 0;color:var(--muted);font-size:13px}
+  .price{margin-left:auto;text-align:right;flex:0 0 auto}
+  .price b{display:block;font-size:16px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .price span{font-size:11.5px;color:var(--muted2)}
+  .card .desc{color:var(--muted);font-size:14.5px;line-height:1.5;margin:12px 0 0;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .badge{font-size:12px;font-weight:700;color:#ffd9a8;background:rgba(255,138,0,.14);
+    border:1px solid rgba(255,138,0,.35);border-radius:999px;padding:4px 10px}
+  .actions{display:flex;gap:10px;margin-top:16px}
+  .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+    border-radius:14px;padding:13px 10px;font-size:15px;font-weight:800;min-height:50px;border:0;cursor:pointer;text-align:center}
+  .btn:active{transform:scale(.98)}
+  .btn-install{background:var(--grad);color:#fff;box-shadow:0 10px 24px rgba(255,46,126,.38)}
+  .btn-open{background:rgba(255,255,255,.1);color:var(--text);border:1px solid rgba(255,255,255,.2)}
+  .btn-share{flex:0 0 50px;background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.16)}
+  .empty{display:none;text-align:center;color:var(--muted);padding:34px 12px;font-size:15px;line-height:1.5}
+
+  .notice{margin-top:26px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);
+    border-radius:var(--radius);padding:18px}
+  .notice h2{margin:0 0 8px;font-size:17px;display:flex;gap:9px;align-items:center}
+  .notice p,.notice li{color:var(--muted);font-size:14.5px;line-height:1.55}
+  .notice ul{margin:8px 0 0;padding-left:20px}
+  footer{margin-top:24px;text-align:center;color:var(--muted2);font-size:13px;line-height:1.6}
+  footer .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+
+  .backdrop{position:fixed;inset:0;background:rgba(8,2,20,.72);backdrop-filter:blur(4px);
+    opacity:0;pointer-events:none;transition:opacity .18s ease;z-index:40}
+  .backdrop.open{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92dvh;overflow-y:auto;
+    background:linear-gradient(180deg,#2b1358,#1a0a38);border-top:1px solid rgba(255,255,255,.18);
+    border-radius:26px 26px 0 0;padding:10px 20px calc(22px + var(--safe-b));
+    transform:translateY(105%);transition:transform .22s ease;max-width:880px;margin:0 auto}
+  .sheet.open{transform:translateY(0)}
+  .grab{width:46px;height:5px;border-radius:99px;background:rgba(255,255,255,.35);margin:4px auto 14px}
+  .sheet .top{display:flex;gap:14px;align-items:center}
+  .sheet .icon{width:72px;height:72px;border-radius:20px}
+  .sheet h2{margin:0;font-size:22px;line-height:1.2}
+  .sheet .cat{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+  .close{margin-left:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:var(--text);
+    width:44px;height:44px;border-radius:50%;font-size:19px;cursor:pointer;flex:0 0 auto}
+  .sheet .desc{color:var(--muted);font-size:15.5px;line-height:1.6;margin:16px 0 0}
+  .sheet h3{font-size:16px;margin:20px 0 8px}
+  .sheet ul{margin:0;padding-left:20px;color:var(--muted);font-size:15px;line-height:1.65}
+  .sheet .meta{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;
+    padding:14px 16px;margin-top:18px;font-size:14.5px;line-height:1.65;color:var(--muted)}
+  .sheet .meta b{color:var(--text)}
+  .sheet .actions{margin-top:18px}
+  .toast{position:fixed;left:50%;bottom:calc(22px + var(--safe-b));transform:translate(-50%,80px);z-index:60;
+    background:#fff;color:#1a0a38;font-weight:800;font-size:14.5px;border-radius:999px;padding:13px 20px;
+    box-shadow:0 14px 34px rgba(0,0,0,.45);transition:transform .22s ease;max-width:92vw;text-align:center}
+  .toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">J</div>
+    <div class="brand">
+      <h1>Jardel <span class="grad">Play</span></h1>
+      <p>Apps do Jardel para Android e iPhone</p>
+    </div>
+    <button class="share-store" id="shareStore" type="button">Compartilhar</button>
+  </header>
+
+  <section class="hero" id="hero" aria-label="Destaque"></section>
+
+  <div class="search">
+    <label class="searchbox">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Buscar aplicativo…" autocomplete="off" aria-label="Buscar aplicativo">
+    </label>
+    <nav class="chips" id="chips" aria-label="Categorias"></nav>
+  </div>
+
+  <h2 class="section" id="listTitle">Aplicativos</h2>
+  <main class="grid" id="grid"></main>
+  <p class="empty" id="empty">Nenhum aplicativo encontrado.<br>Tente outro nome ou categoria.</p>
+
+  <section class="notice" aria-label="Segurança">
+    <h2>🛡️ Instalação segura</h2>
+    <p>Aqui só entram os <b>aplicativos oficiais do Jardel</b>, baixados direto dos links desta vitrine.</p>
+    <ul>
+      <li>No Android, ao instalar o APK, o aparelho pode pedir para <b>permitir a instalação</b> — é o aviso normal para apps fora da Play Store. Permita só se o arquivo veio daqui.</li>
+      <li>No iPhone, use o botão <b>Abrir site/iPhone</b> e adicione à Tela de Início pelo Safari.</li>
+      <li>Não baixe cópias desses apps de outros lugares.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span class="grad">Jardel Play</span> · feito por Jardel<br>
+    <span id="version">jardelplay-1</span>
+  </footer>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden></section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const APPS = [
+  {
+    id:"foco-ia",
+    name:"Jardel Foco IA Enfermagem",
+    cat:"Estudo",
+    tagline:"Concurso de Enfermeiro · São Mateus do Maranhão/MA",
+    desc:"Preparação completa para o concurso de Enfermeiro de São Mateus do Maranhão/MA: aulas do zero ao gabarito, questões comentadas no padrão da banca, simulado espelho da prova e flashcards para revisar sem perder tempo.",
+    price:"R$ 24,90",
+    priceNote:"acesso até a prova",
+    badges:["108 questões comentadas","Simulado espelho","Flashcards"],
+    features:[
+      "108 questões comentadas, com explicação depois de responder",
+      "Aulas completas dos temas da prova, em linguagem simples",
+      "Simulado espelho no formato da prova",
+      "Flashcards e revisão dos erros",
+      "Teste grátis de 1 hora antes de pagar"
+    ],
+    version:"APK v1.0.1 · site sempre atualizado",
+    note:"O acesso é liberado pelo Jardel depois da confirmação do Pix no banco.",
+    site:"https://jardeldasilvaesilva-maker.github.io/JARDEL-FOCO-IA/",
+    apk:"https://jardeldasilvaesilva-maker.github.io/JARDEL-FOCO-IA/Jardel-Foco-IA-Enfermagem.apk",
+    grad:"linear-gradient(135deg,#ff2e7e,#ff8a00)",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 8h14M7 21h10"/><path d="M4 8l-2 6a3.5 3.5 0 0 0 6 0L6 8M18 8l-2 6a3.5 3.5 0 0 0 6 0l-2-6"/></svg>',
+    featured:true
+  },
+  {
+    id:"ju-play",
+    name:"Ju Play by Jardel",
+    cat:"Música",
+    tagline:"Suas músicas e playlists, sem demora",
+    desc:"App de música com a nossa cara: busque qualquer música ou artista e toque na hora, entre com sua conta Google para ver suas playlists do YouTube, baixe para ouvir offline e monte suas próprias playlists.",
+    price:"Com liberação",
+    priceNote:"acesso liberado pelo Jardel",
+    badges:["Playlists do YouTube","Baixar offline","Player completo"],
+    features:[
+      "Buscar e tocar online com um toque",
+      "Login Google e suas playlists do YouTube",
+      "Baixar músicas para ouvir sem internet",
+      "Playlists próprias, favoritos e fila",
+      "Letra, timer para dormir e velocidade de reprodução"
+    ],
+    version:"Site e APK atualizados pelo Jardel",
+    note:"O acesso é controlado pelo Jardel: quem usa é liberado por ele, com vencimento. No APK, o login Google é feito pelo Chrome.",
+    site:"https://jardeldasilvaesilva-maker.github.io/ju-play/",
+    apk:"https://jardeldasilvaesilva-maker.github.io/ju-play/Ju-Play.apk",
+    grad:"linear-gradient(135deg,#7c3aed,#ff2e7e)",
+    icon:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M9 18.5V6l10-2v11.5a3.5 3.5 0 1 1-2-3.16V7.2L11 8.8v9.7a3.5 3.5 0 1 1-2-3.16z" transform="translate(-1 1)"/></svg>'
+  },
+  {
+    id:"notes",
+    name:"Jardel Notes",
+    cat:"Produtividade",
+    tagline:"Caderno de estudos para rabiscar e aprender",
+    desc:"Caderno de estudos estilo tablet: cole o print da questão ou importe PDF e documento, e rabisque, escreva e calcule por cima sem alterar o original. Com pastas, flashcards e Pomodoro para focar.",
+    price:"Grátis",
+    priceNote:"uso livre",
+    badges:["Rabiscar sobre print/PDF","Flashcards","Pomodoro"],
+    features:[
+      "Rabiscar sobre print, foto, PDF e documento importado",
+      "Caneta, marca-texto, borracha e “ajeitar desenho”",
+      "Pastas, cadernos, abas e páginas",
+      "Flashcards com revisão e importação em lote",
+      "Janela flutuante sobre outros apps no Android"
+    ],
+    version:"v22 · site e APK",
+    note:"No Android, para flutuar sobre outros apps, autorize “exibir sobre outros apps” quando o aparelho pedir.",
+    site:"https://jardeldasilvaesilva-maker.github.io/jardel-caderno-estudos/",
+    apk:"https://github.com/jardeldasilvaesilva-maker/jardel-caderno-estudos/releases/download/apk-v1.0.0/Jardel-Notes.apk",
+    grad:"linear-gradient(135deg,#ff8a00,#ff2e7e)",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v14H5z"/><path d="M16 3v4h4M8.5 12h7M8.5 16h5"/></svg>'
+  },
+  {
+    id:"farmacognosia",
+    name:"Farmacognosia Ultra Pro",
+    cat:"Estudo",
+    tagline:"Material de estudo de Farmacognosia",
+    desc:"Material de estudo de Farmacognosia organizado para revisar a matéria direto no navegador, no celular ou no iPhone, sem instalar nada.",
+    price:"Pelo navegador",
+    priceNote:"sem instalar",
+    badges:["Abre no iPhone","Sem instalar"],
+    features:[
+      "Conteúdo de Farmacognosia organizado para revisão",
+      "Abre direto no navegador do celular ou computador",
+      "No iPhone: Safari → Compartilhar → Adicionar à Tela de Início"
+    ],
+    version:"Versão web",
+    note:"Este app não tem APK: ele roda no navegador e pode virar ícone na tela inicial.",
+    site:"https://jardeldasilvaesilva-maker.github.io/farmacognosia-ultra-pro/",
+    apk:null,
+    grad:"linear-gradient(135deg,#0ea5a4,#7c3aed)",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-5-2-8-6-8-11V4h6c5 0 9 3 10 8-2 5-5 8-8 9z"/><path d="M12 21c0-6 2-10 6-13"/></svg>'
+  }
+];
+
+const CATS = ["Todos","Estudo","Música","Produtividade"];
+let activeCat = "Todos";
+let query = "";
+
+const $ = s => document.querySelector(s);
+const grid = $("#grid"), empty = $("#empty"), chips = $("#chips"), hero = $("#hero");
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function actionsHTML(app, big){
+  const install = app.apk
+    ? `<a class="btn btn-install" href="${app.apk}" download>⬇ Instalar APK</a>`
+    : "";
+  return `<div class="actions">
+    ${install}
+    <a class="btn btn-open" href="${app.site}" target="_blank" rel="noopener">${app.apk ? "Abrir site/iPhone" : "▶ Abrir no navegador"}</a>
+    <button class="btn btn-share" type="button" data-share="${app.id}" aria-label="Compartilhar ${esc(app.name)}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.4 10.8 6.7-4M8.4 13.2l6.7 4"/></svg>
+    </button>
+  </div>`;
+}
+
+function cardHTML(app){
+  return `<article class="card" tabindex="0" role="button" data-open="${app.id}" aria-label="Ver detalhes de ${esc(app.name)}">
+    <div class="top">
+      <div class="icon" style="background:${app.grad}">${app.icon}</div>
+      <div>
+        <h3>${esc(app.name)}</h3>
+        <p class="cat">${esc(app.cat)} · ${esc(app.tagline)}</p>
+      </div>
+      <div class="price"><b>${esc(app.price)}</b><span>${esc(app.priceNote)}</span></div>
+    </div>
+    <p class="desc">${esc(app.desc)}</p>
+    <div class="badges">${app.badges.map(b=>`<span class="badge">${esc(b)}</span>`).join("")}</div>
+    ${actionsHTML(app)}
+  </article>`;
+}
+
+function renderHero(){
+  const app = APPS.find(a=>a.featured) || APPS[0];
+  hero.innerHTML = `
+    <span class="tag">Destaque</span>
+    <h2>${esc(app.name)}</h2>
+    <p>${esc(app.desc)}</p>
+    <div class="row">
+      <a class="btn btn-install" style="flex:0 1 220px" href="${app.apk}" download>⬇ Instalar APK</a>
+      <button class="btn btn-open" style="flex:0 1 220px" type="button" data-open="${app.id}">Ver detalhes</button>
+    </div>`;
+}
+
+function renderChips(){
+  chips.innerHTML = CATS.map(c =>
+    `<button class="chip" type="button" data-cat="${c}" aria-pressed="${c===activeCat}">${c}</button>`).join("");
+}
+
+function render(){
+  const q = query.trim().toLowerCase();
+  const list = APPS.filter(a =>
+    (activeCat==="Todos" || a.cat===activeCat) &&
+    (!q || (a.name+" "+a.cat+" "+a.tagline+" "+a.desc).toLowerCase().includes(q)));
+  grid.innerHTML = list.map(cardHTML).join("");
+  empty.style.display = list.length ? "none" : "block";
+  $("#listTitle").textContent = activeCat==="Todos" ? "Aplicativos" : activeCat;
+}
+
+/* Detalhe */
+const sheet = $("#sheet"), backdrop = $("#backdrop");
+function openDetail(id){
+  const app = APPS.find(a=>a.id===id);
+  if(!app) return;
+  sheet.innerHTML = `
+    <div class="grab"></div>
+    <div class="top">
+      <div class="icon" style="background:${app.grad}">${app.icon}</div>
+      <div>
+        <h2 id="sheetTitle">${esc(app.name)}</h2>
+        <p class="cat">${esc(app.cat)} · ${esc(app.tagline)}</p>
+      </div>
+      <button class="close" type="button" id="closeSheet" aria-label="Fechar">✕</button>
+    </div>
+    <p class="desc">${esc(app.desc)}</p>
+    <div class="badges">${app.badges.map(b=>`<span class="badge">${esc(b)}</span>`).join("")}</div>
+    <h3>O que ele faz</h3>
+    <ul>${app.features.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
+    <div class="meta">
+      <b>Preço/acesso:</b> ${esc(app.price)} — ${esc(app.priceNote)}<br>
+      <b>Versão:</b> ${esc(app.version)}<br>
+      <b>Observação:</b> ${esc(app.note)}
+    </div>
+    ${actionsHTML(app, true)}`;
+  sheet.hidden = false;
+  requestAnimationFrame(()=>{ sheet.classList.add("open"); backdrop.classList.add("open"); });
+  document.body.style.overflow = "hidden";
+  $("#closeSheet").addEventListener("click", closeDetail);
+}
+function closeDetail(){
+  sheet.classList.remove("open"); backdrop.classList.remove("open");
+  document.body.style.overflow = "";
+  setTimeout(()=>{ sheet.hidden = true; }, 240);
+}
+backdrop.addEventListener("click", closeDetail);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeDetail(); });
+
+/* Compartilhar */
+let toastTimer;
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 2600);
+}
+async function share(title, text, url){
+  try{
+    if(navigator.share){ await navigator.share({title, text, url}); return; }
+    throw new Error("sem share");
+  }catch(e){
+    if(e && e.name === "AbortError") return;
+    try{ await navigator.clipboard.writeText(url); toast("Link copiado! É só colar e enviar."); }
+    catch(_){ toast(url); }
+  }
+}
+$("#shareStore").addEventListener("click", () =>
+  share("Jardel Play", "Apps do Jardel para Android e iPhone", location.href));
+
+document.addEventListener("click", e=>{
+  const shareBtn = e.target.closest("[data-share]");
+  if(shareBtn){
+    e.stopPropagation();
+    const app = APPS.find(a=>a.id===shareBtn.dataset.share);
+    if(app) share(app.name, app.tagline + " — no Jardel Play", app.site);
+    return;
+  }
+  if(e.target.closest("a")) return;
+  const opener = e.target.closest("[data-open]");
+  if(opener) openDetail(opener.dataset.open);
+});
+document.addEventListener("keydown", e=>{
+  if((e.key==="Enter" || e.key===" ") && e.target.matches && e.target.matches(".card[data-open]")){
+    e.preventDefault(); openDetail(e.target.dataset.open);
+  }
+});
+
+chips.addEventListener("click", e=>{
+  const chip = e.target.closest("[data-cat]");
+  if(!chip) return;
+  activeCat = chip.dataset.cat;
+  renderChips(); render();
+});
+$("#q").addEventListener("input", e=>{ query = e.target.value; render(); });
+
+renderHero(); renderChips(); render();
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
