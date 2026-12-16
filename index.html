@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jardel Play — Apps do Jardel para Android e iPhone</title>
 <meta name="description" content="Jardel Play — Apps do Jardel para Android e iPhone: Jardel Foco IA Enfermagem, Ju Play by Jardel, Jardel Notes e Farmacognosia Ultra Pro.">
-<meta name="theme-color" content="#160a2e">
+<meta name="theme-color" content="#1d192c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
   :root{
-    --bg:#120726; --bg2:#1d0b3d; --card:#221046; --card2:#2a1454;
-    --text:#ffffff; --muted:#c9b8ec; --muted2:#a68fd6;
-    --pink:#ff2e7e; --orange:#ff8a00; --violet:#7c3aed;
-    --grad:linear-gradient(120deg,var(--pink),var(--orange));
+    --bg:#171423; --bg2:#211c33; --card:#262038; --card2:#2e2745;
+    --text:#f4f1fa; --muted:#d2c9e6; --muted2:#b3a8cc; --ink:#2b223d;
+    --pink:#dd9db8; --orange:#eebd94; --violet:#a78bdb;
+    --grad:linear-gradient(120deg,#a78bdb,#dd9db8 55%,#eebd94);
+    --grad-text:linear-gradient(120deg,#cdbcf5,#f0b7cd 55%,#f6cfab);
     --radius:20px; --safe-b:env(safe-area-inset-bottom,0px);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -23,45 +24,45 @@
     margin:0;color:var(--text);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
     background:
-      radial-gradient(700px 420px at 85% -80px,rgba(255,46,126,.35),transparent 60%),
-      radial-gradient(700px 460px at -10% 240px,rgba(124,58,237,.45),transparent 60%),
+      radial-gradient(700px 420px at 85% -80px,rgba(221,157,184,.16),transparent 60%),
+      radial-gradient(700px 460px at -10% 240px,rgba(167,139,219,.18),transparent 60%),
       linear-gradient(180deg,var(--bg2),var(--bg) 340px);
     min-height:100dvh;
   }
   .wrap{max-width:880px;margin:0 auto;padding:0 16px calc(28px + var(--safe-b))}
   header{padding:calc(18px + env(safe-area-inset-top,0px)) 0 6px;display:flex;align-items:center;gap:12px}
   .logo{width:52px;height:52px;border-radius:16px;background:var(--grad);display:grid;place-items:center;
-    font-size:28px;font-weight:900;box-shadow:0 10px 28px rgba(255,46,126,.45);flex:0 0 auto}
+    font-size:28px;font-weight:900;color:var(--ink);box-shadow:0 10px 26px rgba(0,0,0,.32);flex:0 0 auto}
   .brand h1{margin:0;font-size:26px;letter-spacing:.2px;line-height:1.05}
-  .brand h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand h1 .grad{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
   .brand p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
-  .share-store{margin-left:auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+  .share-store{margin-left:auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.11);
     color:var(--text);border-radius:999px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;min-height:44px}
   .share-store:active{transform:scale(.97)}
 
-  .hero{margin:16px 0 6px;background:linear-gradient(130deg,rgba(255,46,126,.22),rgba(124,58,237,.28) 55%,rgba(255,138,0,.18));
-    border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:20px}
-  .hero .tag{display:inline-block;background:var(--grad);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+  .hero{margin:16px 0 6px;background:linear-gradient(130deg,rgba(221,157,184,.13),rgba(167,139,219,.16) 55%,rgba(238,189,148,.11));
+    border:1px solid rgba(255,255,255,.09);border-radius:26px;padding:20px}
+  .hero .tag{display:inline-block;background:var(--grad);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
   .hero h2{margin:12px 0 6px;font-size:25px;line-height:1.15}
   .hero p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
   .hero .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
 
-  .search{position:sticky;top:0;z-index:20;padding:14px 0 8px;background:linear-gradient(180deg,rgba(18,7,38,.96),rgba(18,7,38,.82) 75%,transparent)}
+  .search{position:sticky;top:0;z-index:20;padding:14px 0 8px;background:linear-gradient(180deg,rgba(23,20,35,.97),rgba(23,20,35,.85) 75%,transparent)}
   .searchbox{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.09);
-    border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:0 16px;min-height:52px}
+    border:1px solid rgba(255,255,255,.11);border-radius:999px;padding:0 16px;min-height:52px}
   .searchbox svg{flex:0 0 auto;opacity:.85}
   .searchbox input{flex:1;background:none;border:0;outline:0;color:var(--text);font-size:16px;min-width:0}
   .searchbox input::placeholder{color:var(--muted2)}
   .chips{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:var(--text);
+  .chip{flex:0 0 auto;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:var(--text);
     border-radius:999px;padding:10px 16px;font-size:14.5px;font-weight:700;cursor:pointer;min-height:44px}
-  .chip[aria-pressed="true"]{background:var(--grad);border-color:transparent;box-shadow:0 8px 22px rgba(255,46,126,.4)}
+  .chip[aria-pressed="true"]{background:var(--grad);color:var(--ink);border-color:transparent;box-shadow:0 8px 20px rgba(0,0,0,.28)}
 
   h2.section{font-size:20px;margin:22px 2px 12px}
   .grid{display:grid;grid-template-columns:1fr;gap:14px}
   @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
-  .card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid rgba(255,255,255,.12);
+  .card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid rgba(255,255,255,.08);box-shadow:0 12px 28px rgba(0,0,0,.22);
     border-radius:var(--radius);padding:18px;cursor:pointer;transition:transform .12s ease,border-color .12s ease}
   .card:active{transform:scale(.985)}
   .card:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
@@ -72,20 +73,20 @@
   .card h3{margin:0;font-size:18px;line-height:1.2}
   .card .cat{margin:3px 0 0;color:var(--muted);font-size:13px}
   .price{margin-left:auto;text-align:right;flex:0 0 auto}
-  .price b{display:block;font-size:16px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .price b{display:block;font-size:16px;background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
   .price span{font-size:11.5px;color:var(--muted2)}
   .card .desc{color:var(--muted);font-size:14.5px;line-height:1.5;margin:12px 0 0;
     display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-  .badge{font-size:12px;font-weight:700;color:#ffd9a8;background:rgba(255,138,0,.14);
-    border:1px solid rgba(255,138,0,.35);border-radius:999px;padding:4px 10px}
+  .badge{font-size:12px;font-weight:700;color:#f2d3ae;background:rgba(238,189,148,.12);
+    border:1px solid rgba(238,189,148,.28);border-radius:999px;padding:4px 10px}
   .actions{display:flex;gap:10px;margin-top:16px}
   .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
     border-radius:14px;padding:13px 10px;font-size:15px;font-weight:800;min-height:50px;border:0;cursor:pointer;text-align:center}
   .btn:active{transform:scale(.98)}
-  .btn-install{background:var(--grad);color:#fff;box-shadow:0 10px 24px rgba(255,46,126,.38)}
-  .btn-open{background:rgba(255,255,255,.1);color:var(--text);border:1px solid rgba(255,255,255,.2)}
-  .btn-share{flex:0 0 50px;background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.16)}
+  .btn-install{background:var(--grad);color:var(--ink);box-shadow:0 10px 22px rgba(0,0,0,.28)}
+  .btn-open{background:rgba(255,255,255,.1);color:var(--text);border:1px solid rgba(255,255,255,.14)}
+  .btn-share{flex:0 0 50px;background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.11)}
   .empty{display:none;text-align:center;color:var(--muted);padding:34px 12px;font-size:15px;line-height:1.5}
 
   .notice{margin-top:26px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);
@@ -94,13 +95,13 @@
   .notice p,.notice li{color:var(--muted);font-size:14.5px;line-height:1.55}
   .notice ul{margin:8px 0 0;padding-left:20px}
   footer{margin-top:24px;text-align:center;color:var(--muted2);font-size:13px;line-height:1.6}
-  footer .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+  footer .grad{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
 
-  .backdrop{position:fixed;inset:0;background:rgba(8,2,20,.72);backdrop-filter:blur(4px);
+  .backdrop{position:fixed;inset:0;background:rgba(13,10,22,.68);backdrop-filter:blur(4px);
     opacity:0;pointer-events:none;transition:opacity .18s ease;z-index:40}
   .backdrop.open{opacity:1;pointer-events:auto}
   .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92dvh;overflow-y:auto;
-    background:linear-gradient(180deg,#2b1358,#1a0a38);border-top:1px solid rgba(255,255,255,.18);
+    background:linear-gradient(180deg,#2e2745,#1d192c);border-top:1px solid rgba(255,255,255,.12);
     border-radius:26px 26px 0 0;padding:10px 20px calc(22px + var(--safe-b));
     transform:translateY(105%);transition:transform .22s ease;max-width:880px;margin:0 auto}
   .sheet.open{transform:translateY(0)}
@@ -109,7 +110,7 @@
   .sheet .icon{width:72px;height:72px;border-radius:20px}
   .sheet h2{margin:0;font-size:22px;line-height:1.2}
   .sheet .cat{margin:4px 0 0;color:var(--muted);font-size:13.5px}
-  .close{margin-left:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:var(--text);
+  .close{margin-left:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);color:var(--text);
     width:44px;height:44px;border-radius:50%;font-size:19px;cursor:pointer;flex:0 0 auto}
   .sheet .desc{color:var(--muted);font-size:15.5px;line-height:1.6;margin:16px 0 0}
   .sheet h3{font-size:16px;margin:20px 0 8px}
@@ -119,7 +120,7 @@
   .sheet .meta b{color:var(--text)}
   .sheet .actions{margin-top:18px}
   .toast{position:fixed;left:50%;bottom:calc(22px + var(--safe-b));transform:translate(-50%,80px);z-index:60;
-    background:#fff;color:#1a0a38;font-weight:800;font-size:14.5px;border-radius:999px;padding:13px 20px;
+    background:#f4f1fa;color:#2b223d;font-weight:800;font-size:14.5px;border-radius:999px;padding:13px 20px;
     box-shadow:0 14px 34px rgba(0,0,0,.45);transition:transform .22s ease;max-width:92vw;text-align:center}
   .toast.show{transform:translate(-50%,0)}
 </style>
@@ -161,7 +162,7 @@
 
   <footer>
     <span class="grad">Jardel Play</span> · feito por Jardel<br>
-    <span id="version">jardelplay-1</span>
+    <span id="version">jardelplay-2</span>
   </footer>
 </div>
 
@@ -192,8 +193,8 @@ const APPS = [
     note:"O acesso é liberado pelo Jardel depois da confirmação do Pix no banco.",
     site:"https://jardeldasilvaesilva-maker.github.io/JARDEL-FOCO-IA/",
     apk:"https://jardeldasilvaesilva-maker.github.io/JARDEL-FOCO-IA/Jardel-Foco-IA-Enfermagem.apk",
-    grad:"linear-gradient(135deg,#ff2e7e,#ff8a00)",
-    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 8h14M7 21h10"/><path d="M4 8l-2 6a3.5 3.5 0 0 0 6 0L6 8M18 8l-2 6a3.5 3.5 0 0 0 6 0l-2-6"/></svg>',
+    grad:"linear-gradient(135deg,#d98cae,#eebd94)",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#2b223d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 8h14M7 21h10"/><path d="M4 8l-2 6a3.5 3.5 0 0 0 6 0L6 8M18 8l-2 6a3.5 3.5 0 0 0 6 0l-2-6"/></svg>',
     featured:true
   },
   {
@@ -216,8 +217,8 @@ const APPS = [
     note:"O acesso é controlado pelo Jardel: quem usa é liberado por ele, com vencimento. No APK, o login Google é feito pelo Chrome.",
     site:"https://jardeldasilvaesilva-maker.github.io/ju-play/",
     apk:"https://jardeldasilvaesilva-maker.github.io/ju-play/Ju-Play.apk",
-    grad:"linear-gradient(135deg,#7c3aed,#ff2e7e)",
-    icon:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M9 18.5V6l10-2v11.5a3.5 3.5 0 1 1-2-3.16V7.2L11 8.8v9.7a3.5 3.5 0 1 1-2-3.16z" transform="translate(-1 1)"/></svg>'
+    grad:"linear-gradient(135deg,#9b86d8,#dd9db8)",
+    icon:'<svg viewBox="0 0 24 24" fill="#2b223d"><path d="M9 18.5V6l10-2v11.5a3.5 3.5 0 1 1-2-3.16V7.2L11 8.8v9.7a3.5 3.5 0 1 1-2-3.16z" transform="translate(-1 1)"/></svg>'
   },
   {
     id:"notes",
@@ -239,8 +240,8 @@ const APPS = [
     note:"No Android, para flutuar sobre outros apps, autorize “exibir sobre outros apps” quando o aparelho pedir.",
     site:"https://jardeldasilvaesilva-maker.github.io/jardel-caderno-estudos/",
     apk:"https://github.com/jardeldasilvaesilva-maker/jardel-caderno-estudos/releases/download/apk-v1.0.0/Jardel-Notes.apk",
-    grad:"linear-gradient(135deg,#ff8a00,#ff2e7e)",
-    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v14H5z"/><path d="M16 3v4h4M8.5 12h7M8.5 16h5"/></svg>'
+    grad:"linear-gradient(135deg,#eebd94,#d98cae)",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#2b223d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v14H5z"/><path d="M16 3v4h4M8.5 12h7M8.5 16h5"/></svg>'
   },
   {
     id:"farmacognosia",
@@ -260,8 +261,8 @@ const APPS = [
     note:"Este app não tem APK: ele roda no navegador e pode virar ícone na tela inicial.",
     site:"https://jardeldasilvaesilva-maker.github.io/farmacognosia-ultra-pro/",
     apk:null,
-    grad:"linear-gradient(135deg,#0ea5a4,#7c3aed)",
-    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-5-2-8-6-8-11V4h6c5 0 9 3 10 8-2 5-5 8-8 9z"/><path d="M12 21c0-6 2-10 6-13"/></svg>'
+    grad:"linear-gradient(135deg,#7fb5ad,#9b86d8)",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#2b223d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-5-2-8-6-8-11V4h6c5 0 9 3 10 8-2 5-5 8-8 9z"/><path d="M12 21c0-6 2-10 6-13"/></svg>'
   }
 ];
 

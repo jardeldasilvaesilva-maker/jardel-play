@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "jardel-play-1";
+const CACHE = "jardel-play-2";
 const ASSETS = ["./", "index.html", "manifest.json", "icon.svg", "version.json"];
 
 self.addEventListener("install", e => {
