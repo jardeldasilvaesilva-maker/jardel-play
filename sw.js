@@ -1,6 +1,7 @@
 "use strict";
-const CACHE = "jardel-play-2";
-const ASSETS = ["./", "index.html", "manifest.json", "icon.svg", "version.json"];
+const CACHE = "jardel-play-3";
+const ASSETS = ["./", "index.html", "manifest.json", "icon.svg", "version.json",
+  "icons/foco-ia.png", "icons/ju-play.png", "icons/jardel-notes.png", "icons/farmacognosia.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
