@@ -1,0 +1,33 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "io.github.jardeldasilvaesilva.painel"
+    compileSdk 34
+    defaultConfig {
+        applicationId "io.github.jardeldasilvaesilva.painel"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+    }
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("KEYSTORE_PATH") ?: "signing/release.keystore")
+            storePassword System.getenv("KEYSTORE_PASSWORD")
+            keyAlias System.getenv("KEY_ALIAS") ?: "painel"
+            keyPassword System.getenv("KEY_PASSWORD") ?: System.getenv("KEYSTORE_PASSWORD")
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+// FCM (push com painel fechado) fica para depois: exige google-services.json
+// do projeto jardel-foco-ia, permissao de notificacao e backend enviando.
+// Estrutura pronta: permissao POST_NOTIFICATIONS no manifest e classe
+// Notificacoes.java. Nao prometer push fechado antes de ligar o FCM.
+dependencies { implementation "androidx.core:core:1.13.1" }
