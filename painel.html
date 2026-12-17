@@ -1,0 +1,88 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel do Jardel — todos os apps</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#170a2b;color:#fff;padding:18px;max-width:860px;margin:auto}
+h1{font-size:30px;margin:6px 0}h1 span{color:#ff8ab5}.small{color:#cdb8e8;font-size:14px;line-height:1.45}
+.card{background:#24103a;border:1px solid #3a205c;border-radius:24px;padding:18px;margin:14px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.stats div{background:#180a2b;border-radius:16px;padding:10px;text-align:center}.stats b{display:block;font-size:26px}.stats span{font-size:12px;color:#cdb8e8}
+button{background:linear-gradient(90deg,#ff2e88,#ff8a00);color:#fff;border:0;border-radius:999px;padding:13px 20px;font-size:16px;font-weight:800;cursor:pointer}
+input{width:100%;padding:13px;border-radius:999px;border:1px solid #4a2a6e;background:#180a2b;color:#fff;font-size:16px;margin:8px 0}
+.row{display:flex;gap:12px;align-items:center;background:#180a2b;border-radius:18px;padding:12px;margin:10px 0;min-width:0}
+.row img{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none}.grow{min-width:0;flex:1}
+.title{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#713f12;color:#fde68a;white-space:nowrap}
+.badge.ok{background:#14532d;color:#bbf7d0}.badge.bad{background:#7f1d1d;color:#fecaca}.badge.wait{background:#341a55;color:#ffd7ea}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:5px}
+a{color:#ff8ab5}
+</style></head><body>
+<h1>👑 Painel do <span>Jardel</span></h1>
+<p class="small">Quem está logado e usando cada aplicativo seu. Só as suas contas Google veem esta lista. Ju Play primeiro, medindo de verdade; app ainda sem ligação aparece como “aguardando ligação”, sem número inventado.</p>
+<div id="auth" class="card"><p id="authText">Conferindo sua conta…</p><button id="loginBtn" hidden>Entrar como Jardel</button></div>
+<div id="apps" hidden>
+ <section class="card" id="app-juplay"><h2>🎵 Ju Play by Jardel</h2>
+  <div class="stats" id="juStats"></div>
+  <input id="juSearch" placeholder="Buscar por nome ou e-mail" autocomplete="off">
+  <button id="juRefresh">Atualizar lista</button>
+  <div id="juList"><p class="small">Carregando…</p></div>
+  <p class="small">“Usando agora” é aproximado: sinal dos últimos 3 minutos com o app aberto e logado. Visitante sem login não é identificado.</p>
+ </section>
+ <section class="card"><h2>🩺 Jardel Foco IA Enfermagem</h2><div id="focoBody"><p class="small">Tentando ler as contas cadastradas…</p></div></section>
+ <section class="card"><h2>📓 Jardel Notes</h2><p><span class="badge wait">aguardando ligação</span></p><p class="small">Ainda não mede login/uso. Próximo passo: ligar o mesmo sinal de presença, sem travar o caderno.</p></section>
+ <section class="card"><h2>🌿 Farmacognosia Ultra Pro</h2><p><span class="badge wait">aguardando ligação</span></p><p class="small">Ainda não mede login/uso. Próximo passo: ligar o mesmo sinal de presença.</p></section>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const ADMINS=['jardelpraieiro@gmail.com','jardeldasilvaesilva@gmail.com'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+firebase.initializeApp({apiKey:"AIzaSyCVJaylMPxGxkjV_VJGd2DFYZG5tZ4FSbg",authDomain:"jardel-foco-ia.firebaseapp.com",projectId:"jardel-foco-ia",storageBucket:"jardel-foco-ia.firebasestorage.app",messagingSenderId:"217050683948",appId:"1:217050683948:web:98d7389f2a148ede344f89"});
+const auth=firebase.auth(),db=firebase.firestore();auth.languageCode='pt-BR';
+const ms=v=>!v?0:v.toMillis?v.toMillis():v.seconds?v.seconds*1000:(new Date(v).getTime()||0);
+const when=t=>{if(!t)return '—';const d=new Date(t);return (d.toDateString()===new Date().toDateString()?'hoje ':d.toLocaleDateString('pt-BR')+' ')+'às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+let juUsers=[];
+function badge(u){if(u.status==='bloqueado')return '<span class="badge bad">bloqueado</span>';
+ if(u.status==='aprovado')return '<span class="badge ok">aprovado</span>';return '<span class="badge">pendente</span>'}
+function renderJu(){const now=Date.now(),day=new Date();day.setHours(0,0,0,0);
+ const agora=juUsers.filter(u=>now-ms(u.ultimoSinal)<3*60000).length;
+ const hoje=juUsers.filter(u=>ms(u.ultimoAcesso)>=day.getTime()).length;
+ $('juStats').innerHTML='<div><b>'+agora+'</b><span>usando agora</span></div><div><b>'+hoje+'</b><span>hoje</span></div><div><b>'+juUsers.length+'</b><span>total entraram</span></div>';
+ const q=($('juSearch').value||'').toLowerCase().trim();
+ const list=juUsers.filter(u=>!q||(u.nome||'').toLowerCase().includes(q)||(u.email||'').toLowerCase().includes(q));
+ $('juList').innerHTML=list.length?'':'<p class="small">Ninguém encontrado ainda. Quem entrar com Google no Ju Play aparece aqui.</p>';
+ list.forEach(u=>{const online=now-ms(u.ultimoSinal)<3*60000;const d=document.createElement('div');d.className='row';
+  d.innerHTML='<img alt=""><div class="grow"><div class="title"></div><div class="small"></div><div class="small"></div></div>'+badge(u);
+  const img=d.querySelector('img');img.src=u.foto||'icons/ju-play.png';img.onerror=()=>{img.src='icons/ju-play.png'};
+  d.querySelector('.title').textContent=u.nome||'Sem nome';
+  d.querySelectorAll('.small')[0].textContent=u.email||'';
+  d.querySelectorAll('.small')[1].innerHTML=(online?'<span class="dot"></span>usando agora':'último sinal '+esc(when(ms(u.ultimoSinal))))
+   +' • primeiro acesso '+esc(when(ms(u.criadoEm)))+'<br>'+esc(u.aparelhoResumo||'aparelho não informado')+' • '+((u.aparelhos||[]).length)+' aparelho(s)';
+  $('juList').appendChild(d)})}
+async function loadFoco(){try{
+  const snap=await db.collection('usuarios').limit(200).get();
+  const users=snap.docs.map(d=>({uid:d.id,...d.data()}));
+  const aprovados=users.filter(u=>u.status==='aprovado').length;
+  const pendentes=users.filter(u=>u.status==='pendente').length;
+  $('focoBody').innerHTML='<div class="stats"><div><b>—</b><span>usando agora*</span></div><div><b>'+aprovados+'</b><span>aprovados</span></div><div><b>'+users.length+'</b><span>total contas</span></div></div>'
+   +'<p class="small">'+pendentes+' pendente(s). *Presença “usando agora” ainda aguardando ligação neste app; contas/status já são reais.</p>'
+   +users.slice(0,30).map(u=>'<div class="row"><div class="grow"><div class="title">'+esc(u.nome||u.email||'Conta')+'</div><div class="small">'+esc(u.email||'')+'</div></div>'+badge(u)+'</div>').join('');
+ }catch(e){$('focoBody').innerHTML='<p><span class="badge wait">aguardando ligação</span></p><p class="small">Não consegui ler as contas daqui ('+esc(e.code||e.message)+'). Sem fingir número: falta liberar a leitura do admin nas regras ou ligar a presença neste app.</p>'}}
+$('loginBtn').onclick=async()=>{try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
+ catch(e){$('authText').textContent='Não consegui entrar: '+(e.message||e.code)}};
+$('juSearch').oninput=renderJu;
+$('juRefresh').onclick=renderJu;
+auth.onAuthStateChanged(user=>{
+ if(!user){$('authText').textContent='Entre com uma das suas contas Google para ver o painel.';$('loginBtn').hidden=false;$('apps').hidden=true;return}
+ if(!ADMINS.includes((user.email||'').toLowerCase())){
+  $('authText').textContent='Esta área é só do Jardel. Nenhuma lista aparece para outras contas.';$('loginBtn').hidden=true;$('apps').hidden=true;return}
+ $('authText').textContent='Conectado como '+(user.displayName||user.email)+'. Só você vê esta lista.';
+ $('loginBtn').hidden=true;$('apps').hidden=false;
+ db.collection('juplay_usuarios').onSnapshot(s=>{
+  juUsers=s.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>ms(b.ultimoSinal)-ms(a.ultimoSinal));renderJu();
+ },e=>{$('juList').innerHTML='<p class="small">Não consegui listar: '+esc(e.message)+'</p>'});
+ loadFoco();
+});
+</script></body></html>
