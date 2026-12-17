@@ -70,8 +70,20 @@ async function loadFoco(){try{
    +'<p class="small">'+pendentes+' pendente(s). *Presença “usando agora” ainda aguardando ligação neste app; contas/status já são reais.</p>'
    +users.slice(0,30).map(u=>'<div class="row"><div class="grow"><div class="title">'+esc(u.nome||u.email||'Conta')+'</div><div class="small">'+esc(u.email||'')+'</div></div>'+badge(u)+'</div>').join('');
  }catch(e){$('focoBody').innerHTML='<p><span class="badge wait">aguardando ligação</span></p><p class="small">Não consegui ler as contas daqui ('+esc(e.code||e.message)+'). Sem fingir número: falta liberar a leitura do admin nas regras ou ligar a presença neste app.</p>'}}
-$('loginBtn').onclick=async()=>{try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
- catch(e){$('authText').textContent='Não consegui entrar: '+(e.message||e.code)}};
+function loginProblem(e){const c=(e&&e.code)||'';
+ if(c==='auth/operation-not-allowed')return 'o provedor Google está desativado no Firebase. Ligue em Authentication → Sign-in method → Google e tente de novo.';
+ if(c==='auth/unauthorized-domain')return 'este endereço ainda não está autorizado no Firebase (Authentication → Settings → Authorized domains).';
+ if(c==='auth/popup-blocked')return 'o navegador bloqueou a janela do Google. Permita pop-ups para este site e tente de novo.';
+ if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return 'a janela do Google fechou antes de terminar. Toque em tentar de novo.';
+ if(c==='auth/network-request-failed')return 'a internet falhou durante o login. Confira a conexão e tente de novo.';
+ if(c==='painel/login-timeout')return 'a janela do Google ficou em branco e não respondeu. Toque em tentar de novo.';
+ return 'o login não concluiu agora ('+(c||'sem código')+'). Toque em tentar de novo.'}
+$('loginBtn').onclick=async()=>{const b=$('loginBtn');b.disabled=true;b.textContent='Abrindo o Google…';
+ $('authText').textContent='Abrindo a janela oficial do Google…';
+ try{await Promise.race([auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()),
+  new Promise((_,rej)=>setTimeout(()=>{const e=new Error('tempo esgotado');e.code='painel/login-timeout';rej(e)},15000))])}
+ catch(e){$('authText').textContent='Não consegui entrar: '+loginProblem(e);
+  b.disabled=false;b.textContent='Tentar entrar de novo';b.hidden=false}};
 $('juSearch').oninput=renderJu;
 $('juRefresh').onclick=renderJu;
 auth.onAuthStateChanged(user=>{
