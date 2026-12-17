@@ -1,0 +1,17 @@
+{
+  "id": "painel.html",
+  "name": "Painel do Jardel",
+  "short_name": "Painel Jardel",
+  "description": "Quem está usando os aplicativos do Jardel, ao vivo.",
+  "lang": "pt-BR",
+  "start_url": "painel.html",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#170a2b",
+  "theme_color": "#170a2b",
+  "icons": [
+    {"src": "icons/painel-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/painel-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

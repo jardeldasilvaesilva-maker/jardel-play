@@ -1,6 +1,7 @@
 "use strict";
-const CACHE = "jardel-play-3";
-const ASSETS = ["./", "index.html", "manifest.json", "icon.svg", "version.json",
+const CACHE = "jardel-play-4";
+const ASSETS = ["./", "index.html", "painel.html", "manifest.json", "painel-manifest.json", "icon.svg", "version.json",
+  "icons/painel-192.png", "icons/painel-512.png",
   "icons/foco-ia.png", "icons/ju-play.png", "icons/jardel-notes.png", "icons/farmacognosia.png"];
 
 self.addEventListener("install", e => {
@@ -20,7 +21,12 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return; // APKs e sites dos apps: direto da rede
   if (e.request.mode === "navigate") {
-    e.respondWith(fetch(e.request).catch(() => caches.match("index.html")));
+    const fallback = url.pathname.endsWith("painel.html") ? "painel.html" : "index.html";
+    e.respondWith(fetch(e.request).then(res => {
+      const copy = res.clone();
+      caches.open(CACHE).then(c => c.put(fallback, copy));
+      return res;
+    }).catch(() => caches.match(fallback)));
     return;
   }
   e.respondWith(

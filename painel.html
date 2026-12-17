@@ -1,6 +1,14 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel do Jardel — todos os apps</title>
+<link rel="manifest" href="painel-manifest.json">
+<meta name="theme-color" content="#170a2b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Painel Jardel">
+<link rel="apple-touch-icon" href="icons/painel-192.png">
+<link rel="icon" href="icons/painel-192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#170a2b;color:#fff;padding:18px;max-width:860px;margin:auto}
 h1{font-size:30px;margin:6px 0}h1 span{color:#ff8ab5}.small{color:#cdb8e8;font-size:14px;line-height:1.45}
@@ -8,25 +16,38 @@ h1{font-size:30px;margin:6px 0}h1 span{color:#ff8ab5}.small{color:#cdb8e8;font-s
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .stats div{background:#180a2b;border-radius:16px;padding:10px;text-align:center}.stats b{display:block;font-size:26px}.stats span{font-size:12px;color:#cdb8e8}
 button{background:linear-gradient(90deg,#ff2e88,#ff8a00);color:#fff;border:0;border-radius:999px;padding:13px 20px;font-size:16px;font-weight:800;cursor:pointer}
-input{width:100%;padding:13px;border-radius:999px;border:1px solid #4a2a6e;background:#180a2b;color:#fff;font-size:16px;margin:8px 0}
+button.ghost{background:#341a55}
+input[type=search],input:not([type]){width:100%;padding:13px;border-radius:999px;border:1px solid #4a2a6e;background:#180a2b;color:#fff;font-size:16px;margin:8px 0}
 .row{display:flex;gap:12px;align-items:center;background:#180a2b;border-radius:18px;padding:12px;margin:10px 0;min-width:0}
 .row img{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none}.grow{min-width:0;flex:1}
 .title{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#713f12;color:#fde68a;white-space:nowrap}
 .badge.ok{background:#14532d;color:#bbf7d0}.badge.bad{background:#7f1d1d;color:#fecaca}.badge.wait{background:#341a55;color:#ffd7ea}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:5px}
+#alerts{background:#14532d;border-radius:16px;padding:12px;margin:10px 0;font-weight:700}
 a{color:#ff8ab5}
 </style></head><body>
 <h1>👑 Painel do <span>Jardel</span></h1>
-<p class="small">Quem está logado e usando cada aplicativo seu. Só as suas contas Google veem esta lista. Ju Play primeiro, medindo de verdade; app ainda sem ligação aparece como “aguardando ligação”, sem número inventado.</p>
+<p class="small">Quem está usando cada aplicativo seu, com login Google ou como visitante anônimo. Só as suas contas Google veem esta lista. Ju Play primeiro, medindo de verdade; app ainda sem ligação aparece como “aguardando ligação”, sem número inventado.</p>
+<div class="card" id="installCard">
+ <b>📱 Aplicativo do painel</b>
+ <p class="small" id="installText">Instale na tela inicial para abrir como app, em tela cheia. Android/Chrome: toque em Instalar. iPhone/Safari: Compartilhar → Adicionar à Tela de Início.</p>
+ <button id="installBtn" hidden>⬇ Instalar app do painel</button>
+ <p class="small">Também haverá APK Android do painel: <a href="Painel-do-Jardel.apk" download>baixar Painel-do-Jardel.apk</a> (link passa a funcionar depois da publicação do APK).</p>
+</div>
 <div id="auth" class="card"><p id="authText">Conferindo sua conta…</p><button id="loginBtn" hidden>Entrar como Jardel</button></div>
 <div id="apps" hidden>
  <section class="card" id="app-juplay"><h2>🎵 Ju Play by Jardel</h2>
   <div class="stats" id="juStats"></div>
-  <input id="juSearch" placeholder="Buscar por nome ou e-mail" autocomplete="off">
+  <div id="juOrigins"></div>
+  <div id="juClicks" class="small"></div>
+  <div id="alerts" hidden></div>
+  <div id="events" style="margin:8px 0"></div>
+  <label class="small"><input type="checkbox" id="soundToggle"> Som dos alertas ao vivo (só com o painel aberto)</label>
+  <input id="juSearch" type="search" placeholder="Buscar por nome, e-mail ou origem" autocomplete="off">
   <button id="juRefresh">Atualizar lista</button>
   <div id="juList"><p class="small">Carregando…</p></div>
-  <p class="small">“Usando agora” é aproximado: sinal dos últimos 3 minutos com o app aberto e logado. Visitante sem login não é identificado.</p>
+  <p class="small">“Usando agora” é aproximado: sinal dos últimos 3 minutos com o app aberto. “Total de aparelhos” conta quem já abriu/usou o app (primeiro acesso = primeira abertura daquele aparelho). Baixar o APK/site e não abrir não é contável pelo app; cliques em baixar são contados separados, como cliques, não pessoas. Alertas ao vivo só com o painel aberto; notificação push com o painel fechado exige FCM + permissão no celular e ainda não está ligada.</p>
  </section>
  <section class="card"><h2>🩺 Jardel Foco IA Enfermagem</h2><div id="focoBody"><p class="small">Tentando ler as contas cadastradas…</p></div></section>
  <section class="card"><h2>📓 Jardel Notes</h2><p><span class="badge wait">aguardando ligação</span></p><p class="small">Ainda não mede login/uso. Próximo passo: ligar o mesmo sinal de presença, sem travar o caderno.</p></section>
@@ -39,27 +60,151 @@ a{color:#ff8ab5}
 const ADMINS=['jardelpraieiro@gmail.com','jardeldasilvaesilva@gmail.com'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-firebase.initializeApp({apiKey:"AIzaSyCVJaylMPxGxkjV_VJGd2DFYZG5tZ4FSbg",authDomain:"jardel-foco-ia.firebaseapp.com",projectId:"jardel-foco-ia",storageBucket:"jardel-foco-ia.firebasestorage.app",messagingSenderId:"217050683948",appId:"1:217050683948:web:98d7389f2a148ede344f89"});
+firebase.initializeApp({apiKey:"AIzaSyCVJaylMPxGxkjV_VJGd2DFYZG5tZ4FSbg",authDomain:"jardel-foco-ia.firebaseapp.com",projectId:"jardel-foco-ia",storageBucket:"jardel-foco-ia.firebasestorage.app",messagingSenderId:"217050683948",appId:"1:217050683948:web:98d7389f2a148ede344f89"})
 const auth=firebase.auth(),db=firebase.firestore();auth.languageCode='pt-BR';
 const ms=v=>!v?0:v.toMillis?v.toMillis():v.seconds?v.seconds*1000:(new Date(v).getTime()||0);
 const when=t=>{if(!t)return '—';const d=new Date(t);return (d.toDateString()===new Date().toDateString()?'hoje ':d.toLocaleDateString('pt-BR')+' ')+'às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
-let juUsers=[];
-function badge(u){if(u.status==='bloqueado')return '<span class="badge bad">bloqueado</span>';
- if(u.status==='aprovado')return '<span class="badge ok">aprovado</span>';return '<span class="badge">pendente</span>'}
-function renderJu(){const now=Date.now(),day=new Date();day.setHours(0,0,0,0);
- const agora=juUsers.filter(u=>now-ms(u.ultimoSinal)<3*60000).length;
- const hoje=juUsers.filter(u=>ms(u.ultimoAcesso)>=day.getTime()).length;
- $('juStats').innerHTML='<div><b>'+agora+'</b><span>usando agora</span></div><div><b>'+hoje+'</b><span>hoje</span></div><div><b>'+juUsers.length+'</b><span>total entraram</span></div>';
+const ORIGIN_LABELS={'web-ios-safari':'iPhone/Safari','web-android':'Android/Chrome (site)','apk-android':'Android APK','wear':'Relógio','web-desktop':'Computador'};
+let juAccounts=[],juPresence=[],presenceError='',juClicks=null,clicksError='';
+
+// Instalavel como app (PWA)
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').hidden=false});
+$('installBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();
+ try{await deferredInstall.userChoice}catch(e){} deferredInstall=null;$('installBtn').hidden=true};
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){
+ $('installText').textContent='Você já está usando o aplicativo do painel. 👑';}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+ navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+function badge(u){
+ if(u.status==='bloqueado')return '<span class="badge bad">bloqueado</span>';
+ if(u.status==='aprovado')return '<span class="badge ok">aprovado</span>';
+ if(u.status)return '<span class="badge">pendente</span>';
+ return u.logadoGoogle?'<span class="badge ok">logado</span>':'<span class="badge wait">anônimo</span>'}
+function mergedUsers(){
+ const byKey=new Map();
+ const norm=(u,fromPresence)=>({key:u.anonId||u.uid||u.email||'',
+  nome:u.nome||'',email:u.email||'',foto:u.foto||'',
+  logadoGoogle:fromPresence?!!u.logadoGoogle:true,
+  ultimoSinalMs:ms(u.ultimoSinal),ultimoAcessoMs:ms(u.ultimoAcesso),
+  primeiroMs:ms(u.primeiroAcesso||u.criadoEm),
+  aparelhoResumo:u.aparelhoResumo||'',origem:u.origem||'',versao:u.versao||'',
+  status:u.status||'',aparelhos:(u.aparelhos||[]).length});
+ const add=(raw,fromPresence)=>{const u=norm(raw,fromPresence);if(!u.key)return;
+  const cur=byKey.get(u.key);if(!cur){byKey.set(u.key,u);return}
+  const m={...cur,...u};
+  if(cur.logadoGoogle&&!u.logadoGoogle){m.nome=cur.nome;m.email=cur.email;m.foto=cur.foto;m.logadoGoogle=true}
+  if(!m.nome)m.nome=cur.nome;if(!m.email)m.email=cur.email;if(!m.foto)m.foto=cur.foto;
+  if(!m.status)m.status=cur.status;
+  m.ultimoSinalMs=Math.max(cur.ultimoSinalMs,u.ultimoSinalMs);
+  m.ultimoAcessoMs=Math.max(cur.ultimoAcessoMs,u.ultimoAcessoMs);
+  const primeiros=[cur.primeiroMs,u.primeiroMs].filter(x=>x>0);
+  m.primeiroMs=primeiros.length?Math.min(...primeiros):0;
+  if(cur.ultimoSinalMs>u.ultimoSinalMs&&cur.origem){m.origem=cur.origem;m.aparelhoResumo=cur.aparelhoResumo;m.versao=cur.versao}
+  if(!m.origem)m.origem=cur.origem;if(!m.aparelhoResumo)m.aparelhoResumo=cur.aparelhoResumo;if(!m.versao)m.versao=cur.versao
+  m.aparelhos=Math.max(cur.aparelhos,u.aparelhos);
+  byKey.set(u.key,m)};
+ juAccounts.forEach(u=>add(u,false));
+ juPresence.forEach(u=>add(u,true));
+ return [...byKey.values()].sort((a,b)=>b.ultimoSinalMs-a.ultimoSinalMs)}
+function statsOf(users){const now=Date.now(),day=new Date();day.setHours(0,0,0,0);
+ const porOrigem={};
+ users.forEach(u=>{const o=u.origem||'sem-origem';
+  if(!porOrigem[o])porOrigem[o]={total:0,hoje:0,agora:0};
+  porOrigem[o].total++;
+  if(u.ultimoAcessoMs>=day.getTime())porOrigem[o].hoje++;
+  if(now-u.ultimoSinalMs<3*60000)porOrigem[o].agora++});
+ return{agora:users.filter(u=>now-u.ultimoSinalMs<3*60000).length,
+  hoje:users.filter(u=>u.ultimoAcessoMs>=day.getTime()).length,
+  total:users.length,porOrigem}}
+
+// Alertas ao vivo com painel aberto: agrupados, sem repetir toda hora.
+let baseline=null,events=[],alertQueue=[],alertTimer=null;
+try{events=JSON.parse(localStorage.getItem('painel_eventos')||'[]')||[]}catch(e){events=[]}
+$('soundToggle').checked=localStorage.getItem('painel_som')==='1';
+$('soundToggle').onchange=()=>localStorage.setItem('painel_som',$('soundToggle').checked?'1':'0');
+function beep(){if(!$('soundToggle').checked)return;
+ try{const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.value=880;g.gain.value=0.06;o.connect(g);g.connect(ctx.destination);
+  o.start();o.stop(ctx.currentTime+0.18)}catch(e){}}
+function flushAlerts(){if(!alertQueue.length)return;
+ const msgs=alertQueue.splice(0);
+ const text=msgs.length===1?msgs[0]:msgs.length+' novidades no Ju Play: '+msgs.join(' • ');
+ const box=$('alerts');box.textContent='🔔 '+text;box.hidden=false;beep();
+ if('Notification' in window&&Notification.permission==='granted'&&document.hidden){
+  try{new Notification('Painel do Jardel',{body:text,icon:'icons/painel-192.png'})}catch(e){}}
+ clearTimeout(alertTimer);
+ alertTimer=setTimeout(()=>{$('alerts').hidden=true},12000)}
+function noteEvents(users){
+ const now=Date.now(),seen=new Map();
+ users.forEach(u=>seen.set(u.key,u));
+ if(!baseline){baseline=seen;renderEvents();return}
+ let changed=false;
+ users.forEach(u=>{
+  const before=baseline.get(u.key);
+  const who=u.nome||'Visitante anônimo';
+  const onde=ORIGIN_LABELS[u.origem]||'aparelho';
+  let ev=null;
+  if(!before){
+   ev=(u.primeiroMs&&now-u.primeiroMs<10*60000)
+    ?'Novo aparelho/instalação: '+who+' ('+onde+')'
+    :'Abriu agora: '+who+' ('+onde+')';
+  }else if(now-u.ultimoSinalMs<3*60000&&now-before.ultimoSinalMs>=30*60000){
+   ev='Voltou a usar: '+who+' ('+onde+')';
+  }
+  if(ev){events.unshift({quando:now,texto:ev});alertQueue.push(ev);changed=true}});
+ baseline=seen;
+ if(changed){events=events.slice(0,30);
+  try{localStorage.setItem('painel_eventos',JSON.stringify(events))}catch(e){}
+  clearTimeout(alertTimer);alertTimer=setTimeout(flushAlerts,2500)}
+ renderEvents()}
+function renderEvents(){
+ $('events').innerHTML=events.length
+  ?'<b>Eventos recentes</b>'+events.slice(0,10).map(e=>'<div class="small">'+esc(when(e.quando))+' — '+esc(e.texto)+'</div>').join('')
+  :'<div class="small">Eventos recentes: nenhum ainda. Quando alguém abrir o Ju Play com este painel aberto, aparece aqui.</div>'}
+
+function renderJu(){
+ const users=mergedUsers();noteEvents(users);
+ const st=statsOf(users),now=Date.now();
+ $('juStats').innerHTML='<div><b>'+st.agora+'</b><span>usando agora</span></div><div><b>'+st.hoje+'</b><span>hoje</span></div><div><b>'+st.total+'</b><span>total de aparelhos</span></div>';
+ const rows=Object.keys(st.porOrigem).sort().map(o=>{const v=st.porOrigem[o];
+  return '<div class="small">'+esc(ORIGIN_LABELS[o]||o)+': <b>'+v.total+'</b> aparelho(s) • '+v.hoje+' hoje • '+v.agora+' agora</div>'}).join('');
+ $('juOrigins').innerHTML='<b>Por origem</b>'+(rows||'<div class="small">aguardando ligação da presença.</div>');
+ if(juClicks){
+  const porOrigem=Object.keys(juClicks).filter(k=>k.startsWith('cliques_'))
+   .map(k=>esc(ORIGIN_LABELS[k.slice(8)]||k.slice(8))+': '+juClicks[k]).join(' • ');
+  $('juClicks').innerHTML='<b>Cliques em baixar (Jardel Play):</b> '+(juClicks.total||0)+' clique(s)'
+   +(porOrigem?' — '+porOrigem:'')
+   +'<br>Clique não é pessoa nem instalação: a mesma pessoa pode clicar mais de uma vez, e baixar sem abrir não entra no total de aparelhos.';
+ }else{
+  $('juClicks').innerHTML='<b>Cliques em baixar:</b> aguardando ligação'+(clicksError?' ('+esc(clicksError)+')':'')+'. Sem inventar número.';
+ }
  const q=($('juSearch').value||'').toLowerCase().trim();
- const list=juUsers.filter(u=>!q||(u.nome||'').toLowerCase().includes(q)||(u.email||'').toLowerCase().includes(q));
- $('juList').innerHTML=list.length?'':'<p class="small">Ninguém encontrado ainda. Quem entrar com Google no Ju Play aparece aqui.</p>';
- list.forEach(u=>{const online=now-ms(u.ultimoSinal)<3*60000;const d=document.createElement('div');d.className='row';
+ const list=users.filter(u=>!q||u.nome.toLowerCase().includes(q)
+  ||u.email.toLowerCase().includes(q)
+  ||(ORIGIN_LABELS[u.origem]||'').toLowerCase().includes(q)
+  ||u.aparelhoResumo.toLowerCase().includes(q));
+ if(!users.length){
+  $('juList').innerHTML='<p><span class="badge wait">aguardando ligação</span></p><p class="small">'
+   +(presenceError
+     ?'A presença ainda não está ligada ('+esc(presenceError)+'). Falta ativar no Firebase: Authentication → Sign-in method → Anônimo (e Google) e publicar as regras de juplay_presenca. Sem inventar número.'
+     :'Nenhum aparelho registrado ainda. Quem abrir o Ju Play aparece aqui, mesmo sem login, depois que a presença estiver ligada no Firebase.')
+   +'</p>';return}
+ $('juList').innerHTML=list.length?'':'<p class="small">Ninguém encontrado nessa busca.</p>';
+ list.forEach(u=>{const online=now-u.ultimoSinalMs<3*60000;
+  const d=document.createElement('div');d.className='row';
   d.innerHTML='<img alt=""><div class="grow"><div class="title"></div><div class="small"></div><div class="small"></div></div>'+badge(u);
   const img=d.querySelector('img');img.src=u.foto||'icons/ju-play.png';img.onerror=()=>{img.src='icons/ju-play.png'};
-  d.querySelector('.title').textContent=u.nome||'Sem nome';
-  d.querySelectorAll('.small')[0].textContent=u.email||'';
-  d.querySelectorAll('.small')[1].innerHTML=(online?'<span class="dot"></span>usando agora':'último sinal '+esc(when(ms(u.ultimoSinal))))
-   +' • primeiro acesso '+esc(when(ms(u.criadoEm)))+'<br>'+esc(u.aparelhoResumo||'aparelho não informado')+' • '+((u.aparelhos||[]).length)+' aparelho(s)';
+  d.querySelector('.title').textContent=u.nome||'Visitante anônimo';
+  d.querySelectorAll('.small')[0].textContent=u.email||'sem login Google';
+  d.querySelectorAll('.small')[1].innerHTML=(online?'<span class="dot"></span>usando agora':'último sinal '+esc(when(u.ultimoSinalMs)))
+   +' • primeiro acesso '+esc(when(u.primeiroMs))
+   +'<br>'+esc(ORIGIN_LABELS[u.origem]||'origem não informada')
+   +' • '+esc(u.aparelhoResumo||'aparelho não informado')
+   +(u.versao?' • '+esc(u.versao):'')
+   +(u.aparelhos?' • '+u.aparelhos+' aparelho(s) na conta':'');
   $('juList').appendChild(d)})}
 async function loadFoco(){try{
   const snap=await db.collection('usuarios').limit(200).get();
@@ -68,7 +213,7 @@ async function loadFoco(){try{
   const pendentes=users.filter(u=>u.status==='pendente').length;
   $('focoBody').innerHTML='<div class="stats"><div><b>—</b><span>usando agora*</span></div><div><b>'+aprovados+'</b><span>aprovados</span></div><div><b>'+users.length+'</b><span>total contas</span></div></div>'
    +'<p class="small">'+pendentes+' pendente(s). *Presença “usando agora” ainda aguardando ligação neste app; contas/status já são reais.</p>'
-   +users.slice(0,30).map(u=>'<div class="row"><div class="grow"><div class="title">'+esc(u.nome||u.email||'Conta')+'</div><div class="small">'+esc(u.email||'')+'</div></div>'+badge(u)+'</div>').join('');
+   +users.slice(0,30).map(u=>'<div class="row"><div class="grow"><div class="title">'+esc(u.nome||u.email||'Conta')+'</div><div class="small">'+esc(u.email||'')+'</div></div>'+badge({status:u.status,logadoGoogle:true})+'</div>').join('');
  }catch(e){$('focoBody').innerHTML='<p><span class="badge wait">aguardando ligação</span></p><p class="small">Não consegui ler as contas daqui ('+esc(e.code||e.message)+'). Sem fingir número: falta liberar a leitura do admin nas regras ou ligar a presença neste app.</p>'}}
 function loginProblem(e){const c=(e&&e.code)||'';
  if(c==='auth/operation-not-allowed')return 'o provedor Google está desativado no Firebase. Ligue em Authentication → Sign-in method → Google e tente de novo.';
@@ -80,21 +225,32 @@ function loginProblem(e){const c=(e&&e.code)||'';
  return 'o login não concluiu agora ('+(c||'sem código')+'). Toque em tentar de novo.'}
 $('loginBtn').onclick=async()=>{const b=$('loginBtn');b.disabled=true;b.textContent='Abrindo o Google…';
  $('authText').textContent='Abrindo a janela oficial do Google…';
+ if('Notification' in window&&Notification.permission==='default'){
+  try{Notification.requestPermission()}catch(e){}}
  try{await Promise.race([auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()),
   new Promise((_,rej)=>setTimeout(()=>{const e=new Error('tempo esgotado');e.code='painel/login-timeout';rej(e)},15000))])}
  catch(e){$('authText').textContent='Não consegui entrar: '+loginProblem(e);
   b.disabled=false;b.textContent='Tentar entrar de novo';b.hidden=false}};
 $('juSearch').oninput=renderJu;
-$('juRefresh').onclick=renderJu;
+$('juRefresh').onclick=()=>{renderJu();};
+let watching=false;
 auth.onAuthStateChanged(user=>{
- if(!user){$('authText').textContent='Entre com uma das suas contas Google para ver o painel.';$('loginBtn').hidden=false;$('apps').hidden=true;return}
+ // Usuario anonimo (presenca do Ju Play, mesma origem) nao e login do painel.
+ if(!user||user.isAnonymous){$('authText').textContent='Entre com uma das suas contas Google para ver o painel.';$('loginBtn').hidden=false;$('apps').hidden=true;return}
  if(!ADMINS.includes((user.email||'').toLowerCase())){
   $('authText').textContent='Esta área é só do Jardel. Nenhuma lista aparece para outras contas.';$('loginBtn').hidden=true;$('apps').hidden=true;return}
  $('authText').textContent='Conectado como '+(user.displayName||user.email)+'. Só você vê esta lista.';
  $('loginBtn').hidden=true;$('apps').hidden=false;
+ if(watching)return;watching=true;
  db.collection('juplay_usuarios').onSnapshot(s=>{
-  juUsers=s.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>ms(b.ultimoSinal)-ms(a.ultimoSinal));renderJu();
- },e=>{$('juList').innerHTML='<p class="small">Não consegui listar: '+esc(e.message)+'</p>'});
+  juAccounts=s.docs.map(d=>({uid:d.id,...d.data()}));renderJu();
+ },e=>{renderJu()});
+ db.collection('juplay_presenca').onSnapshot(s=>{
+  juPresence=s.docs.map(d=>({uid:d.id,...d.data()}));presenceError='';renderJu();
+ },e=>{presenceError=(e&&e.code)||'sem leitura';renderJu()});
+ db.collection('cliques_download').doc('ju-play').onSnapshot(s=>{
+  juClicks=s.exists?s.data():null;clicksError=s.exists?'':'sem registros ainda';renderJu();
+ },e=>{clicksError=(e&&e.code)||'sem leitura';renderJu()});
  loadFoco();
 });
 </script></body></html>

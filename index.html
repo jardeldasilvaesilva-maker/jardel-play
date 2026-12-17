@@ -165,8 +165,9 @@
   </section>
 
   <footer>
+    <div><a href="painel.html" style="color:inherit">👑 Painel do Jardel</a></div>
     <span class="grad">Jardel Play</span> · feito por Jardel<br>
-    <span id="version">jardelplay-3</span>
+    <span id="version">jardelplay-4</span>
   </footer>
 </div>
 
@@ -277,7 +278,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 
 function actionsHTML(app, big){
   const install = app.apk
-    ? `<a class="btn btn-install" href="${app.apk}" download>⬇ Instalar APK</a>`
+    ? `<a class="btn btn-install" href="${app.apk}" download data-download-app="${app.id}">⬇ Instalar APK</a>`
     : "";
   return `<div class="actions">
     ${install}
@@ -316,7 +317,7 @@ function renderHero(){
     </div>
     <p style="margin-top:14px">${esc(app.desc)}</p>
     <div class="row">
-      <a class="btn btn-install" style="flex:0 1 220px" href="${app.apk}" download>⬇ Instalar APK</a>
+      <a class="btn btn-install" style="flex:0 1 220px" href="${app.apk}" download data-download-app="${app.id}">⬇ Instalar APK</a>
       <button class="btn btn-open" style="flex:0 1 220px" type="button" data-open="${app.id}">Ver detalhes</button>
     </div>`;
 }
@@ -422,6 +423,44 @@ chips.addEventListener("click", e=>{
 $("#q").addEventListener("input", e=>{ query = e.target.value; render(); });
 
 renderHero(); renderChips(); render();
+
+
+/* Cliques em baixar: contador leve e anonimo, separado de pessoas.
+   So carrega o Firebase quando alguem clica em Instalar APK; se o
+   provedor anonimo estiver desativado, o download segue normal. */
+let fbClickLoading=null; const lastClickAt={};
+function clickOrigin(){const ua=navigator.userAgent||"";
+  if(/iPhone|iPad|iPod/i.test(ua))return "web-ios-safari";
+  if(/Android/i.test(ua))return "web-android";
+  return "web-desktop"}
+function loadScript(src){return new Promise((res,rej)=>{const el=document.createElement("script");
+  el.src=src;el.async=true;el.onload=res;el.onerror=rej;document.head.appendChild(el)})}
+async function countDownloadClick(appId){
+  const now=Date.now();
+  if(now-(lastClickAt[appId]||0)<2000)return;
+  lastClickAt[appId]=now;
+  try{
+    if(!fbClickLoading){fbClickLoading=(async()=>{
+      const base="https://www.gstatic.com/firebasejs/10.12.2/";
+      await loadScript(base+"firebase-app-compat.js");
+      await loadScript(base+"firebase-auth-compat.js");
+      await loadScript(base+"firebase-firestore-compat.js");
+      if(!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyCVJaylMPxGxkjV_VJGd2DFYZG5tZ4FSbg",authDomain:"jardel-foco-ia.firebaseapp.com",projectId:"jardel-foco-ia",storageBucket:"jardel-foco-ia.firebasestorage.app",messagingSenderId:"217050683948",appId:"1:217050683948:web:98d7389f2a148ede344f89"});
+    })()}
+    await fbClickLoading;
+    const auth=firebase.auth();
+    if(!auth.currentUser)await auth.signInAnonymously();
+    const origem=clickOrigin();
+    const data={app:appId,total:firebase.firestore.FieldValue.increment(1),
+      ultimoClique:firebase.firestore.FieldValue.serverTimestamp()};
+    data["cliques_"+origem]=firebase.firestore.FieldValue.increment(1);
+    await firebase.firestore().collection("cliques_download").doc(appId).set(data,{merge:true});
+  }catch(e){/* clique nao contado; download nao e afetado */}
+}
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-download-app]");
+  if(a)countDownloadClick(a.dataset.downloadApp);
+});
 
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   navigator.serviceWorker.register("sw.js").catch(()=>{});
