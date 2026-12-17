@@ -1,0 +1,61 @@
+name: Build Painel do Jardel APK
+on:
+  push:
+    branches: [main]
+    paths: ["android-painel/**", ".github/workflows/build-painel-apk.yml", "painel.html", "icons/painel-512.png"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+      - name: Icone do painel
+        run: |
+          mkdir -p android-painel/app/src/main/res/mipmap-xxxhdpi android-painel/signing
+          cp icons/painel-512.png android-painel/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+      - name: Restore signing keystore
+        uses: actions/cache@v4
+        with:
+          path: android-painel/signing
+          key: painel-keystore-v1
+      - name: Generate keystore if absent
+        run: |
+          if [ ! -f android-painel/signing/release.keystore ]; then
+            PASS="$(openssl rand -base64 24 | tr -d '/+=' | head -c 24)"
+            printf '%s' "$PASS" > android-painel/signing/pass.txt
+            keytool -genkeypair -v -keystore android-painel/signing/release.keystore -alias painel \
+              -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" \
+              -dname "CN=Painel do Jardel, O=Jardel, C=BR"
+          fi
+      - name: Auto version (cada build instala como atualizacao)
+        run: |
+          CODE=$((100 + ${{ github.run_number }}))
+          sed -i "s/versionCode [0-9]*/versionCode $CODE/" android-painel/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" android-painel/app/build.gradle
+      - name: Build release APK
+        working-directory: android-painel
+        run: |
+          export KEYSTORE_PATH="$GITHUB_WORKSPACE/android-painel/signing/release.keystore"
+          export KEYSTORE_PASSWORD="$(cat signing/pass.txt)"
+          export KEY_PASSWORD="$KEYSTORE_PASSWORD"
+          export KEY_ALIAS="painel"
+          gradle :app:assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../Painel-do-Jardel.apk
+          ls -lh ../Painel-do-Jardel.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Painel-do-Jardel-APK
+          path: Painel-do-Jardel.apk
+      - name: Commit APK to repo root for Pages direct link
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f Painel-do-Jardel.apk
+          git commit -m "Publica Painel-do-Jardel.apk [skip ci]" || echo "APK unchanged"
+          git push
