@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jardel Play — Apps do Jardel para Android e iPhone</title>
-<meta name="description" content="Jardel Play — Apps do Jardel para Android e iPhone: Jardel Foco IA Enfermagem, Ju Play by Jardel, Jardel Notes e Farmacognosia Ultra Pro.">
+<meta name="description" content="Jardel Play — Apps do Jardel para Android e iPhone: Jardel Foco IA Enfermagem, Ju Play by Jardel, Jardel Notes, Jardel Fit Casa e Farmacognosia Ultra Pro.">
 <meta name="theme-color" content="#1d192c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -167,7 +167,7 @@
   <footer>
     <div><a href="painel.html" style="color:inherit">👑 Painel do Jardel</a></div>
     <span class="grad">Jardel Play</span> · feito por Jardel<br>
-    <span id="version">jardelplay-7</span>
+    <span id="version">jardelplay-8</span>
   </footer>
 </div>
 
@@ -246,6 +246,28 @@ const APPS = [
     iconImg:"icons/jardel-notes.png"
   },
   {
+    id:"fit-casa",
+    name:"Jardel Fit Casa",
+    cat:"Saúde",
+    tagline:"Treino em casa, sem equipamento",
+    desc:"Treino em casa para homens e mulheres, sem equipamento: 12 protocolos com vídeo em cada exercício, treino guiado passo a passo, modo dupla/casal, só 5 minutos para o dia corrido, alongamento da manhã e calendário de constância. Sem promessa milagrosa: constância e progressão, no seu ritmo.",
+    price:"Grátis",
+    priceNote:"uso livre",
+    badges:["12 protocolos","Vídeo em cada exercício","Treino em dupla"],
+    features:[
+      "12 protocolos: glúteos, corpo todo, pernas, core, braços, cardio leve, mobilidade, cadeira, express, 5 minutos, manhã e postura",
+      "Treino guiado com descanso, níveis e versão fácil de cada exercício",
+      "Modo dupla/casal alternando as séries, e modo silencioso sem acordar ninguém",
+      "Desafio de 7 dias, calendário de constância e resumo da semana",
+      "Guia de proteína simples e histórico salvo no aparelho, funciona offline"
+    ],
+    version:"fitcasa-3 · site e APK",
+    note:"Sem login: histórico, medidas e foto de progresso ficam só no aparelho. Vídeos do YouTube só carregam ao tocar.",
+    site:"https://jardeldasilvaesilva-maker.github.io/jardel-fit-casa/",
+    apk:"https://jardeldasilvaesilva-maker.github.io/jardel-fit-casa/Jardel-Fit-Casa.apk",
+    iconImg:"icons/jardel-fit-casa.png"
+  },
+  {
     id:"farmacognosia",
     name:"Farmacognosia Ultra Pro",
     cat:"Estudo",
@@ -267,7 +289,7 @@ const APPS = [
   }
 ];
 
-const CATS = ["Todos","Estudo","Música","Produtividade"];
+const CATS = ["Todos","Estudo","Música","Produtividade","Saúde"];
 let activeCat = "Todos";
 let query = "";
 
