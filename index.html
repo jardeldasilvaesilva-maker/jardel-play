@@ -88,6 +88,7 @@
   .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
     border-radius:14px;padding:13px 10px;font-size:15px;font-weight:800;min-height:50px;border:0;cursor:pointer;text-align:center}
   .btn:active{transform:scale(.98)}
+  .btn-webinstall{background:linear-gradient(135deg,#22c55e,#0ea5e9);color:#fff;border:0;cursor:pointer;font:inherit;font-weight:700}
   .btn-install{background:var(--grad);color:var(--ink);box-shadow:0 10px 22px rgba(0,0,0,.28)}
   .btn-open{background:rgba(255,255,255,.1);color:var(--text);border:1px solid rgba(255,255,255,.14)}
   .btn-share{flex:0 0 50px;background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.11)}
@@ -167,7 +168,7 @@
   <footer>
     <div><a href="painel.html" style="color:inherit">👑 Painel do Jardel</a></div>
     <span class="grad">Jardel Play</span> · feito por Jardel<br>
-    <span id="version">jardelplay-10</span>
+    <span id="version">jardelplay-11</span>
   </footer>
 </div>
 
@@ -180,18 +181,19 @@
 const APPS = [
   {
     id:"foco-ia",
+    manifest:"https://jardeldasilvaesilva-maker.github.io/JARDEL-FOCO-IA/assets/manifest.webmanifest",
     name:"Jardel Foco IA Enfermagem",
     cat:"Estudo",
     tagline:"Concurso de Enfermeiro · São Mateus do Maranhão/MA",
     desc:"Preparação completa para o concurso de Enfermeiro de São Mateus do Maranhão/MA: aulas do zero ao gabarito, questões comentadas no padrão da banca, simulado espelho da prova e flashcards para revisar sem perder tempo.",
     price:"R$ 24,90",
     priceNote:"acesso até a prova",
-    badges:["152 questões comentadas","88 tópicos","106 flashcards"],
+    badges:["160 questões comentadas","90 tópicos","120 flashcards"],
     features:[
-      "152 questões comentadas, com explicação depois de responder",
-      "88 tópicos com aulas completas dos temas da prova, em linguagem simples",
+      "160 questões comentadas, com explicação depois de responder",
+      "90 tópicos com aulas completas dos temas da prova, em linguagem simples",
       "Simulado espelho no formato da prova",
-      "106 flashcards e revisão dos erros",
+      "120 flashcards e revisão dos erros",
       "Teste grátis de 1 hora antes de pagar"
     ],
     version:"APK v1.0.1 · site sempre atualizado",
@@ -203,6 +205,7 @@ const APPS = [
   },
   {
     id:"ju-play",
+    manifest:"https://jardeldasilvaesilva-maker.github.io/ju-play/assets/manifest.webmanifest",
     name:"Ju Play by Jardel",
     cat:"Música",
     tagline:"Suas músicas e playlists, sem demora",
@@ -225,6 +228,7 @@ const APPS = [
   },
   {
     id:"notes",
+    manifest:"https://jardeldasilvaesilva-maker.github.io/jardel-caderno-estudos/assets/manifest.webmanifest",
     name:"Jardel Notes",
     cat:"Produtividade",
     tagline:"Caderno de estudos para rabiscar e aprender",
@@ -239,7 +243,7 @@ const APPS = [
       "Flashcards com revisão e importação em lote",
       "Janela flutuante sobre outros apps no Android"
     ],
-    version:"v31 · site e APK",
+    version:"v32 · site e APK",
     note:"No Android, para flutuar sobre outros apps, autorize “exibir sobre outros apps” quando o aparelho pedir.",
     site:"https://jardeldasilvaesilva-maker.github.io/jardel-caderno-estudos/",
     apk:"https://github.com/jardeldasilvaesilva-maker/jardel-caderno-estudos/releases/download/apk-v1.0.0/Jardel-Notes.apk",
@@ -247,6 +251,7 @@ const APPS = [
   },
   {
     id:"fit-casa",
+    manifest:"https://jardeldasilvaesilva-maker.github.io/jardel-fit-casa/manifest.webmanifest",
     name:"Jardel Fit Casa",
     cat:"Saúde",
     tagline:"Treino em casa, sem equipamento",
@@ -261,7 +266,7 @@ const APPS = [
       "Desafio de 7 dias, calendário de constância e resumo da semana",
       "Guia de proteína simples e histórico salvo no aparelho, funciona offline"
     ],
-    version:"fitcasa-3 · site e APK",
+    version:"fitcasa-5 · site e APK",
     note:"Sem login: histórico, medidas e foto de progresso ficam só no aparelho. Vídeos do YouTube só carregam ao tocar.",
     site:"https://jardeldasilvaesilva-maker.github.io/jardel-fit-casa/",
     apk:"https://jardeldasilvaesilva-maker.github.io/jardel-fit-casa/Jardel-Fit-Casa.apk",
@@ -302,7 +307,11 @@ function actionsHTML(app, big){
   const install = app.apk
     ? `<a class="btn btn-install" href="${app.apk}" download data-download-app="${app.id}">⬇ Instalar APK</a>`
     : "";
+  const webInstall = app.manifest
+    ? `<button class="btn btn-webinstall" type="button" data-webinstall="${app.id}" hidden>📲 Instalar app</button>`
+    : "";
   return `<div class="actions">
+    ${webInstall}
     ${install}
     <a class="btn btn-open" href="${app.site}" target="_blank" rel="noopener">${app.apk ? "Abrir site/iPhone" : "▶ Abrir no navegador"}</a>
     <button class="btn btn-share" type="button" data-share="${app.id}" aria-label="Compartilhar ${esc(app.name)}">
@@ -483,6 +492,25 @@ document.addEventListener("click",e=>{
   const a=e.target.closest("[data-download-app]");
   if(a)countDownloadClick(a.dataset.downloadApp);
 });
+
+
+/* Instalar em um toque (Web Install API): só aparece onde o navegador suporta;
+   onde não suporta, ficam exatamente os botões atuais (APK/site-iPhone). */
+if(typeof Navigator!=="undefined" && typeof Navigator.prototype.install==="function"){
+  document.querySelectorAll("[data-webinstall]").forEach(b=>{b.hidden=false});
+  document.addEventListener("click",async e=>{
+    const b=e.target.closest("[data-webinstall]"); if(!b)return;
+    e.stopPropagation();
+    const app=APPS.find(a=>a.id===b.dataset.webinstall); if(!app||!app.manifest)return;
+    b.setAttribute("aria-disabled","true");
+    try{ await navigator.install({manifest:app.manifest}); toast(app.name+" instalado ou aberto!"); }
+    catch(err){ if(!err||err.name!=="AbortError") toast("Não deu pra instalar por aqui — use Instalar APK ou Abrir site."); }
+    finally{ b.removeAttribute("aria-disabled"); }
+  });
+  /* cards/sheet renderizam depois: revela botões novos */
+  new MutationObserver(()=>document.querySelectorAll("[data-webinstall][hidden]").forEach(b=>{b.hidden=false}))
+    .observe(document.body,{childList:true,subtree:true});
+}
 
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   navigator.serviceWorker.register("sw.js").catch(()=>{});
