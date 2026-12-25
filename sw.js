@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "jardel-play-9";
+const CACHE = "jardel-play-10";
 const ASSETS = ["./", "index.html", "painel.html", "manifest.json", "painel-manifest.json", "icon.svg", "version.json",
   "icons/painel-192.png", "icons/painel-512.png",
   "icons/foco-ia.png", "icons/ju-play.png", "icons/jardel-notes.png", "icons/jardel-fit-casa.png", "icons/farmacognosia.png"];
