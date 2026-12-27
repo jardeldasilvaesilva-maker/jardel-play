@@ -168,7 +168,7 @@
   <footer>
     <div><a href="painel.html" style="color:inherit">👑 Painel do Jardel</a></div>
     <span class="grad">Jardel Play</span> · feito por Jardel<br>
-    <span id="version">jardelplay-13</span>
+    <span id="version">jardelplay-14</span>
   </footer>
 </div>
 
@@ -266,7 +266,7 @@ const APPS = [
       "Desafio de 7 dias, calendário de constância e resumo da semana",
       "Guia de proteína simples e histórico salvo no aparelho, funciona offline"
     ],
-    version:"fitcasa-6 · site e APK",
+    version:"fitcasa-8 · site e APK",
     note:"Sem login: histórico, medidas e foto de progresso ficam só no aparelho. Vídeos do YouTube só carregam ao tocar.",
     site:"https://jardeldasilvaesilva-maker.github.io/jardel-fit-casa/",
     apk:"https://jardeldasilvaesilva-maker.github.io/jardel-fit-casa/Jardel-Fit-Casa.apk",
@@ -515,6 +515,57 @@ if(typeof Navigator!=="undefined" && typeof Navigator.prototype.install==="funct
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
+</script>
+
+<script>/* atualizacao-automatica-jardel: checa sozinho, avisa bonito, so recarrega no toque */
+(function(){try{
+var CFG={"name": "Jardel Play", "cur": "jardelplay-14", "url": "https://jardeldasilvaesilva-maker.github.io/jardel-play/version.json", "apk": "", "color": "#f59e0b"},pending=null,last=0,shownFor="";
+function busy(){try{
+ if(window.__jardelBusy)return true;
+ var m=document.querySelectorAll("audio,video");for(var i=0;i<m.length;i++)if(!m[i].paused&&!m[i].ended&&m[i].currentTime>0)return true;
+ var ed=document.getElementById("editor");if(ed&&!ed.classList.contains("hidden")&&ed.offsetParent!==null)return true;
+ var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)return true;
+ return false}catch(e){return false}}
+function hideOld(){["update","updateBar","aviso-update","apkUpdBar"].forEach(function(id){var e=document.getElementById(id);if(e&&id!=="jardelAutoUpd")e.style.display="none"})}
+function show(){if(!pending||shownFor===pending.version)return;if(busy()){setTimeout(show,15000);return}
+ shownFor=pending.version;hideOld();
+ var old=document.getElementById("jardelAutoUpd");if(old)old.remove();
+ var bar=document.createElement("div");bar.id="jardelAutoUpd";bar.setAttribute("role","alert");
+ bar.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483000;background:#111827;color:#fff;border:1px solid "+CFG.color+";border-radius:18px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.45);font:15px system-ui,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap";
+ var isApk=!!(window.AndroidBridge&&(AndroidBridge.updateApk||AndroidBridge.apkVersionCode));
+ bar.innerHTML='<div style="flex:1 1 200px;min-width:180px"><b>✨ Nova versão do '+CFG.name+'</b><br><small style="opacity:.88">'+(isApk?"Um toque baixa aqui dentro e o Android pede sua confirmação para instalar. Seus dados ficam.":"Atualiza rapidinho aqui, sem baixar link. Seus dados, downloads e progresso ficam.")+'</small></div>';
+ var btn=document.createElement("button");btn.textContent="Atualizar agora";
+ btn.style.cssText="background:"+CFG.color+";color:#fff;border:0;border-radius:12px;padding:12px 16px;font:700 15px system-ui;cursor:pointer";
+ btn.onclick=function(){apply(btn)};
+ var later=document.createElement("button");later.textContent="Depois";
+ later.style.cssText="background:transparent;color:#d1d5db;border:0;font:600 14px system-ui;cursor:pointer";
+ later.onclick=function(){bar.remove();shownFor="";setTimeout(show,30*60*1000)};
+ bar.appendChild(btn);bar.appendChild(later);document.body.appendChild(bar);
+ window.__apkUpd=function(pct,st){if(st==="downloading"){btn.disabled=true;btn.textContent="Baixando "+(pct||0)+"%"}
+  else if(st==="installing"){btn.disabled=true;btn.textContent="Confirme a instalação"}
+  else if(st==="permission"||st==="error"){btn.disabled=false;btn.textContent="Tentar de novo"}};
+}
+function apply(btn){btn.disabled=true;btn.textContent="Atualizando…";
+ var apkUrl=(pending&&pending.apkUrl)||CFG.apk;
+ if(window.AndroidBridge&&AndroidBridge.updateApk&&apkUrl){try{AndroidBridge.updateApk(apkUrl);return}catch(e){}}
+ if(/Android/i.test(navigator.userAgent)&&apkUrl&&window.AndroidBridge){location.href=apkUrl;return}
+ var done=false;function reload(){if(done)return;done=true;var u=new URL(location.href);u.searchParams.set("atualizado",pending?pending.version:Date.now());location.replace(u.toString())}
+ var jobs=[];
+ if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration)jobs.push(navigator.serviceWorker.getRegistration().then(function(reg){if(!reg)return;return reg.update().then(function(){[reg.waiting,reg.installing].forEach(function(w){if(w)try{w.postMessage({type:"SKIP_WAITING"})}catch(e){}})}).catch(function(){})}).catch(function(){}));
+ if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("share")<0}).map(function(k){return caches.delete(k)}))}).catch(function(){}));
+ Promise.all(jobs).then(function(){setTimeout(reload,600)});setTimeout(reload,3500);
+}
+function check(){var now=Date.now();if(now-last<60000||document.hidden)return;last=now;
+ fetch(CFG.url+"?t="+now,{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
+  if(!j||!j.version)return;
+  var installed=0;try{if(window.AndroidBridge&&AndroidBridge.apkVersionCode)installed=AndroidBridge.apkVersionCode()}catch(e){}
+  var apkNew=installed>0&&j.apkVersionCode&&j.apkVersionCode>installed;
+  if(j.version!==CFG.cur||apkNew){pending=j;show()}
+ }).catch(function(){})}
+setTimeout(check,2500);setInterval(check,5*60*1000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});
+window.addEventListener("focus",check);window.addEventListener("online",check);
+}catch(e){}})();
 </script>
 </body>
 </html>
