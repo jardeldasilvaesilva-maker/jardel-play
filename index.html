@@ -168,7 +168,7 @@
   <footer>
     <div><a href="painel.html" style="color:inherit">👑 Painel do Jardel</a></div>
     <span class="grad">Jardel Play</span> · feito por Jardel<br>
-    <span id="version">jardelplay-16</span>
+    <span id="version">jardelplay-17</span>
   </footer>
 </div>
 
@@ -243,7 +243,7 @@ const APPS = [
       "Flashcards com revisão e importação em lote",
       "Janela flutuante sobre outros apps no Android"
     ],
-    version:"v39 · site e APK",
+    version:"v40 · site e APK",
     note:"No Android, para flutuar sobre outros apps, autorize “exibir sobre outros apps” quando o aparelho pedir.",
     site:"https://jardeldasilvaesilva-maker.github.io/jardel-caderno-estudos/",
     apk:"https://github.com/jardeldasilvaesilva-maker/jardel-caderno-estudos/releases/download/apk-v1.0.0/Jardel-Notes.apk",
@@ -360,7 +360,10 @@ function renderChips(){
 
 function render(){
   const q = query.trim().toLowerCase();
+  const home = activeCat==="Todos" && !q;
+  hero.style.display = home ? "" : "none";
   const list = APPS.filter(a =>
+    !(home && a.featured) &&
     (activeCat==="Todos" || a.cat===activeCat) &&
     (!q || (a.name+" "+a.cat+" "+a.tagline+" "+a.desc).toLowerCase().includes(q)));
   grid.innerHTML = list.map(cardHTML).join("");
@@ -519,7 +522,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
 
 <script>/* atualizacao-automatica-jardel: checa sozinho, avisa bonito, so recarrega no toque */
 (function(){try{
-var CFG={"name": "Jardel Play", "cur": "jardelplay-16", "url": "https://jardeldasilvaesilva-maker.github.io/jardel-play/version.json", "apk": "", "color": "#f59e0b"},pending=null,last=0,shownFor="";
+var CFG={"name": "Jardel Play", "cur": "jardelplay-17", "url": "https://jardeldasilvaesilva-maker.github.io/jardel-play/version.json", "apk": "", "color": "#f59e0b"},pending=null,last=0,shownFor="";
 function busy(){try{
  if(window.__jardelBusy)return true;
  var m=document.querySelectorAll("audio,video");for(var i=0;i<m.length;i++)if(!m[i].paused&&!m[i].ended&&m[i].currentTime>0)return true;
